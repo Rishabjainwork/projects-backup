@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web CGPA Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>CGPA Simulator</h1>
+        
+        <div class="add-controls">
+            <input type="text" id="courseName" placeholder="Course Name (e.g., MAT1003)">
+            
+            <label for="courseCredits">Cr:</label>
+            <input type="number" id="courseCredits" min="1" max="6" value="4">
+            
+            <label for="courseSem">Sem:</label>
+            <select id="courseSem">
+                <option value="1">Sem 1</option>
+                <option value="2">Sem 2</option>
+                <option value="3">Sem 3</option>
+                <option value="4">Sem 4</option>
+                <option value="5">Sem 5</option>
+                <option value="6">Sem 6</option>
+                <option value="7">Sem 7</option>
+                <option value="8">Sem 8</option>
+            </select>
+            
+            <button onclick="addCourse()">Add Course</button>
+        </div>
+
+        <div id="courseList"></div>
+
+        <div class="cgpa-display">
+            <h2>Cumulative CGPA: <span id="overallCgpa">0.00</span></h2>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

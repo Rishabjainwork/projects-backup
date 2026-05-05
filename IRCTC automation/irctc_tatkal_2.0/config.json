@@ -1,0 +1,56 @@
+{
+  "_comment": "Edit all fields below before running tatkal_bot.py",
+
+  "credentials": {
+    "username": "YOUR_IRCTC_USERNAME",
+    "password": "YOUR_IRCTC_PASSWORD"
+  },
+
+  "journey": {
+    "from_station": "NDLS",
+    "to_station": "MMCT",
+    "travel_date": "28/03/2026",
+    "train_number": "12951",
+    "quota": "TATKAL",
+    "class": "3A",
+    "_quota_note": "TATKAL or PT (Premium Tatkal)",
+    "_class_note": "1A | 2A | 3A | SL | CC | EC"
+  },
+
+  "tatkal_timing": {
+    "hour": 10,
+    "minute": 0,
+    "second": 0,
+    "_note": "AC classes open at 10:00 AM | Non-AC (SL) opens at 11:00 AM IST"
+  },
+
+  "passengers": [
+    {
+      "name": "Rahul Sharma",
+      "age": 28,
+      "gender": "Male",
+      "berth": "Lower",
+      "_gender_note": "Male | Female | Transgender",
+      "_berth_note": "Lower | Middle | Upper | Side Lower | Side Upper | No Preference"
+    }
+  ],
+
+  "contact": {
+    "mobile": "9876543210"
+  },
+
+  "payment": {
+    "auto_select": false,
+    "method": "UPI",
+    "upi_id": "yourname@upi",
+    "_method_note": "UPI | CARD | NB",
+    "_auto_select_note": "Set true to auto-click payment — bot pauses for OTP regardless"
+  },
+
+  "speed": {
+    "block_images": true,
+    "block_analytics": true,
+    "type_delay_ms": 30,
+    "_note": "Blocking images/analytics speeds up IRCTC page loads significantly"
+  }
+}

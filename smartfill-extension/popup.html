@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartFill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #0d0d14;
+      --surface:   #16161f;
+      --card:      #1c1c28;
+      --border:    #2a2a3d;
+      --accent:    #00d4aa;
+      --accent2:   #7c6aff;
+      --text:      #e8e8f0;
+      --muted:     #6b6b85;
+      --danger:    #ff6b6b;
+      --input-bg:  #111119;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 400px;
+      max-height: 580px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #0d0d14 0%, #16101f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .logo-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(0, 212, 170, 0.04);
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── SCROLLABLE FORM AREA ── */
+    .form-area {
+      max-height: 460px;
+      overflow-y: auto;
+      padding: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .form-area::-webkit-scrollbar { width: 4px; }
+    .form-area::-webkit-scrollbar-track { background: transparent; }
+    .form-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── SECTION LABELS ── */
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    /* ── GRID ── */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid.full { grid-template-columns: 1fr; }
+
+    /* ── FIELD ── */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field input,
+    .field select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .field input::placeholder { color: var(--muted); font-size: 11.5px; }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1);
+    }
+
+    .field select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b6b85'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+
+    .field select option { background: var(--card); }
+
+    /* ── AUTOFILL TOGGLE ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 4px;
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-info strong {
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .toggle-info span {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .toggle {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { display: none; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.25s;
+      pointer-events: none;
+    }
+
+    .toggle input:checked ~ .toggle-track { background: var(--accent); }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(17px); }
+
+    /* ── BUTTONS ── */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 10px 0;
+      border: none;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-fill {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff;
+      padding: 11px;
+      margin-top: 8px;
+    }
+
+    /* ── STATUS PANEL ── */
+    .status-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .profile-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-item .key {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .summary-item .val {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .val.empty { color: var(--muted); font-style: italic; }
+
+    /* ── TOAST (inside popup) ── */
+    #popup-toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #popup-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <div>
+        <div class="logo-text">SmartFill</div>
+        <div class="logo-sub">Auto Form Filler</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="profile">Profile</div>
+    <div class="tab" data-tab="status">Dashboard</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <!-- ═══════════ PROFILE PANEL ═══════════ -->
+  <div class="panel active" id="panel-profile">
+    <div class="form-area">
+
+      <div class="section-label">Personal</div>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Full Name</label>
+          <input id="fullName" type="text" placeholder="Rahul Kumar Singh" />
+        </div>
+        <div class="field">
+          <label>Date of Birth</label>
+          <input id="dob" type="date" />
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Father's Name</label>
+          <input id="fatherName" type="text" placeholder="Suresh Kumar" />
+        </div>
+        <div class="field">
+          <label>Mother's Name</label>
+          <input id="motherName" type="text" placeholder="Sunita Devi" />
+        </div>
+        <div class="field">
+          <label>Nationality</label>
+          <input id="nationality" type="text" placeholder="Indian" />
+        </div>
+        <div class="field">
+          <label>Aadhar No.</label>
+          <input id="aadhar" type="text" placeholder="XXXX XXXX XXXX" maxlength="14" />
+        </div>
+      </div>
+
+      <div class="section-label">Contact</div>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Email ID</label>
+          <input id="email" type="email" placeholder="rahul@example.com" />
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Phone / Mobile</label>
+          <input id="phone" type="tel" placeholder="9876543210" maxlength="10" />
+        </div>
+      </div>
+
+      <div class="section-label">Address</div>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Street Address</label>
+          <input id="address" type="text" placeholder="123, MG Road" />
+        </div>
+        <div class="field">
+          <label>City / Town</label>
+          <input id="city" type="text" placeholder="Bhopal" />
+        </div>
+        <div class="field">
+          <label>State</label>
+          <input id="state" type="text" placeholder="Madhya Pradesh" />
+        </div>
+        <div class="field">
+          <label>Pincode</label>
+          <input id="pincode" type="text" placeholder="462001" maxlength="6" />
+        </div>
+        <div class="field">
+          <label>Country</label>
+          <input id="country" type="text" placeholder="India" />
+        </div>
+      </div>
+
+      <div class="section-label">Education</div>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>College / University</label>
+          <input id="college" type="text" placeholder="RGPV University" />
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Course / Branch</label>
+          <input id="course" type="text" placeholder="B.Tech — Computer Science" />
+        </div>
+        <div class="field">
+          <label>Study Year / Class</label>
+          <select id="studyYear">
+            <option value="">Select Year</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+            <option value="5th Year">5th Year</option>
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10">Class 10</option>
+            <option value="Class 11">Class 11</option>
+            <option value="Class 12">Class 12</option>
+            <option value="Semester 1">Semester 1</option>
+            <option value="Semester 2">Semester 2</option>
+            <option value="Semester 3">Semester 3</option>
+            <option value="Semester 4">Semester 4</option>
+            <option value="Semester 5">Semester 5</option>
+            <option value="Semester 6">Semester 6</option>
+            <option value="Semester 7">Semester 7</option>
+            <option value="Semester 8">Semester 8</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Roll / Enroll No.</label>
+          <input id="rollNo" type="text" placeholder="0832CS211234" />
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Occupation</label>
+          <input id="occupation" type="text" placeholder="Student" />
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-clear">Clear All</button>
+        <button class="btn btn-primary" id="btn-save">Save Profile</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════ DASHBOARD PANEL ═══════════ -->
+  <div class="panel" id="panel-status">
+    <div class="status-panel">
+
+      <div class="status-card">
+        <div class="status-header">
+          <div class="status-dot"></div>
+          <div class="status-title">Profile Overview</div>
+        </div>
+        <div class="profile-summary" id="profile-summary">
+          <div class="summary-item"><div class="key">Name</div><div class="val empty" id="s-name">—</div></div>
+          <div class="summary-item"><div class="key">Email</div><div class="val empty" id="s-email">—</div></div>
+          <div class="summary-item"><div class="key">Phone</div><div class="val empty" id="s-phone">—</div></div>
+          <div class="summary-item"><div class="key">City</div><div class="val empty" id="s-city">—</div></div>
+          <div class="summary-item"><div class="key">College</div><div class="val empty" id="s-college">—</div></div>
+          <div class="summary-item"><div class="key">Year</div><div class="val empty" id="s-year">—</div></div>
+        </div>
+      </div>
+
+      <button class="btn btn-fill" id="btn-fill-now">⚡ Fill This Page Now</button>
+
+      <div class="status-card" style="font-size:11px; color: var(--muted); line-height:1.7;">
+        <strong style="color:var(--text)">How it works</strong><br>
+        SmartFill scans every input, textarea and select on the current page and matches them to your saved profile. Toggle <em>Auto-Fill</em> in Settings to fill automatically on page load.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════ SETTINGS PANEL ═══════════ -->
+  <div class="panel" id="panel-settings">
+    <div class="form-area">
+
+      <div class="section-label">Auto-Fill</div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <strong>Auto-fill on page load</strong>
+          <span>Fills forms as soon as you visit a website</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-autofill" />
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+
+      <div class="section-label" style="margin-top:18px">Data</div>
+      <div class="status-card" style="font-size:11.5px; color: var(--muted); line-height: 1.7;">
+        Your data is stored <strong style="color:var(--text)">only on this device</strong> using Chrome's local storage. It is never uploaded to any server.
+      </div>
+
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn btn-secondary" id="btn-export">Export JSON</button>
+        <button class="btn" style="background:rgba(255,107,107,0.12);border:1px solid var(--danger);color:var(--danger)" id="btn-delete">Delete All Data</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="popup-toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

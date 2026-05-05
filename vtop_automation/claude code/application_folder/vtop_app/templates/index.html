@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTOP Assistant — VIT Bhopal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e8eaf0;
+    --text2: #8892a4;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo h1 {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  .status-bar {
+    margin: 16px 24px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+  }
+  .status-dot.online { background: var(--green); animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .creds-section {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .creds-section h3 {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-family: var(--mono);
+  }
+
+  .input-field {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-bottom: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus { border-color: var(--accent); }
+  .input-field::placeholder { color: var(--text2); }
+
+  .btn {
+    width: 100%;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #3b7de8; transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    margin-top: 8px;
+  }
+  .btn-outline:hover { background: rgba(79,142,247,0.1); }
+
+  .quick-cmds {
+    padding: 16px 24px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .quick-cmds h3 {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-family: var(--mono);
+  }
+
+  .cmd-chip {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all 0.15s;
+  }
+
+  .cmd-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(79,142,247,0.05);
+  }
+
+  .cmd-chip .icon { margin-right: 8px; }
+
+  /* ── Main area ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar h2 {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .topbar span {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  /* ── Chat area ── */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg {
+    display: flex;
+    gap: 12px;
+    max-width: 85%;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot  { align-self: flex-start; }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .msg.user .avatar { background: var(--accent2); }
+  .msg.bot  .avatar { background: var(--surface2); border: 1px solid var(--border); }
+
+  .bubble {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 100%;
+  }
+
+  .msg.user .bubble {
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.bot .bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+
+  /* Data table inside bubble */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  .data-table th {
+    background: rgba(79,142,247,0.15);
+    color: var(--accent);
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .data-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .pct-good  { color: var(--green); font-weight: 700; }
+  .pct-warn  { color: var(--yellow); font-weight: 700; }
+  .pct-bad   { color: var(--red); font-weight: 700; }
+
+  /* Screenshot thumbnail */
+  .screenshot-thumb {
+    margin-top: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .screenshot-thumb img { width: 100%; display: block; }
+  .screenshot-label {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 6px;
+    font-family: var(--mono);
+  }
+
+  /* Captcha widget */
+  .captcha-widget {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+
+  .captcha-widget img {
+    border-radius: 6px;
+    display: block;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    image-rendering: crisp-edges;
+    width: 180px;
+    height: auto;
+  }
+
+  .captcha-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .captcha-row input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    outline: none;
+    letter-spacing: 2px;
+  }
+
+  .captcha-row input:focus { border-color: var(--accent); }
+
+  .captcha-row button {
+    padding: 8px 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    transition: background 0.2s;
+  }
+
+  .captcha-row button:hover { background: #3b7de8; }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .typing-indicator span {
+    width: 6px; height: 6px;
+    background: var(--text2);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40%           { transform: translateY(-6px); }
+  }
+
+  /* ── Input bar ── */
+  .input-bar {
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .input-bar input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-bar input:focus { border-color: var(--accent); }
+  .input-bar input::placeholder { color: var(--text2); }
+
+  .send-btn {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover { background: #3b7de8; transform: scale(1.05); }
+  .send-btn svg { width: 18px; height: 18px; fill: white; }
+
+  /* Fullscreen screenshot modal */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal.open { display: flex; }
+  .modal img {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Welcome screen */
+  .welcome {
+    text-align: center;
+    margin: auto;
+    padding: 40px;
+  }
+
+  .welcome h2 {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .welcome p {
+    color: var(--text2);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .welcome .hint {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .welcome .hint span {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text2);
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">
+    <h1>VTOP_</h1>
+    <span>VIT Bhopal Assistant</span>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Not logged in</span>
+  </div>
+
+  <div class="creds-section">
+    <h3>Credentials</h3>
+    <input class="input-field" type="text" id="regNo" placeholder="Registration No"
+           value="{{ creds.reg_no if creds else '' }}">
+    <input class="input-field" type="password" id="password" placeholder="Password"
+           value="{{ creds.password if creds else '' }}">
+    <button class="btn btn-primary" onclick="saveCreds()">SAVE & LOGIN</button>
+    <button class="btn btn-outline" onclick="logout()">LOGOUT</button>
+  </div>
+
+  <div class="quick-cmds">
+    <h3>Quick Commands</h3>
+    <button class="cmd-chip" onclick="sendCmd('check attendance')">
+      <span class="icon">📊</span>Attendance
+    </button>
+    <button class="cmd-chip" onclick="sendCmd('check marks')">
+      <span class="icon">📝</span>Marks & Grades
+    </button>
+    <button class="cmd-chip" onclick="sendCmd('show timetable')">
+      <span class="icon">🗓</span>Timetable
+    </button>
+    <button class="cmd-chip" onclick="sendCmd('my profile')">
+      <span class="icon">👤</span>My Profile
+    </button>
+    <button class="cmd-chip" onclick="sendCmd('exam schedule')">
+      <span class="icon">📋</span>Exam Schedule
+    </button>
+    <button class="cmd-chip" onclick="sendCmd('check fees')">
+      <span class="icon">💳</span>Fee Details
+    </button>
+    <button class="cmd-chip" onclick="sendCmd('course registration')">
+      <span class="icon">📚</span>Course Registration
+    </button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <h2>VTOP Assistant</h2>
+    <span id="regLabel">—</span>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="welcome" id="welcome">
+      <h2>Hey Rishab 👋</h2>
+      <p>Save your credentials and login to get started.<br>Then ask me anything about your VTOP account.</p>
+      <div class="hint">
+        <span>check attendance</span>
+        <span>show marks</span>
+        <span>my timetable</span>
+        <span>exam schedule</span>
+        <span>check fees</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-bar">
+    <input type="text" id="cmdInput" placeholder="Type a command... e.g. check attendance"
+           onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Screenshot modal -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <button class="modal-close">✕</button>
+  <img id="modalImg" src="" alt="Screenshot">
+</div>
+
+<script>
+  let isLoggedIn = false;
+  let waitingForCaptcha = false;
+
+  // ── Check Flask is reachable on load ─────────────────────────────────────
+  window.addEventListener("load", async () => {
+    try {
+      const res = await fetch("/api/ping", { method: "GET" });
+      if (res.ok) {
+        console.log("✅ Flask backend connected");
+      } else {
+        showConnectionError();
+      }
+    } catch (e) {
+      console.error("❌ Flask not reachable:", e);
+      showConnectionError();
+    }
+  });
+
+  function showConnectionError() {
+    addBotMsg("❌ Cannot reach Flask backend!\n\nMake sure you opened this app via:\n👉 http://localhost:5000\n\nNOT by opening the HTML file directly.");
+  }
+
+  // ── Save credentials and start login ─────────────────────────────────────
+
+  async function saveCreds() {
+    const reg_no   = document.getElementById("regNo").value.trim().toUpperCase();
+    const password = document.getElementById("password").value.trim();
+
+    if (!reg_no || !password) {
+      addBotMsg("⚠️ Please enter both Registration Number and Password.");
+      return;
+    }
+
+    // Step 1: Save credentials
+    try {
+      const saveRes = await fetch("/api/credentials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reg_no, password })
+      });
+      const saveData = await saveRes.json();
+      if (!saveData.ok) {
+        addBotMsg("❌ Could not save credentials: " + saveData.error);
+        return;
+      }
+    } catch (e) {
+      addBotMsg("❌ Network error saving credentials: " + e.message);
+      return;
+    }
+
+    document.getElementById("regLabel").textContent = reg_no;
+    addUserMsg("Login as " + reg_no);
+    addTyping();
+
+    // Step 2: Start login (opens browser, gets captcha)
+    try {
+      const res  = await fetch("/api/start_login", { method: "POST" });
+      const data = await res.json();
+      removeTyping();
+
+      if (data.ok) {
+        addCaptchaMsg(data.captcha_image, "Captcha loaded! Type it below:");
+        waitingForCaptcha = true;
+      } else {
+        addBotMsg("❌ " + data.error);
+      }
+    } catch (e) {
+      removeTyping();
+      addBotMsg("❌ Network error during login: " + e.message + "\n\nIs Flask running? Open http://localhost:5000");
+    }
+  }
+
+  // ── Submit captcha ────────────────────────────────────────────────────────
+
+  async function submitCaptcha(inputId) {
+    const captcha = document.getElementById(inputId).value.trim();
+    if (!captcha) {
+      addBotMsg("⚠️ Please enter the captcha text.");
+      return;
+    }
+
+    addUserMsg("Captcha: " + captcha);
+    addTyping();
+
+    const res  = await fetch("/api/submit_captcha", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ captcha })
+    });
+    const data = await res.json();
+    removeTyping();
+
+    if (data.ok) {
+      isLoggedIn = true;
+      waitingForCaptcha = false;
+      setStatus(true);
+      hideWelcome();
+      addBotMsg(data.message);
+    } else if (data.retry) {
+      addBotMsg("❌ " + data.error);
+      addCaptchaMsg(data.captcha_image, "Try again — enter new captcha:");
+    } else {
+      addBotMsg("❌ " + data.error);
+    }
+  }
+
+  // ── Send command ──────────────────────────────────────────────────────────
+
+  function sendCmd(cmd) {
+    document.getElementById("cmdInput").value = cmd;
+    sendMessage();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("cmdInput");
+    const cmd   = input.value.trim();
+    if (!cmd) return;
+    input.value = "";
+
+    if (!isLoggedIn) {
+      addBotMsg("⚠️ Please login first using the sidebar.");
+      return;
+    }
+
+    addUserMsg(cmd);
+    addTyping();
+
+    const res  = await fetch("/api/command", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command: cmd })
+    });
+    const data = await res.json();
+    removeTyping();
+
+    if (data.ok) {
+      if (data.data) {
+        addDataMsg(data.type, data.data, data.screenshot);
+      } else {
+        addBotMsg(data.message);
+      }
+    } else {
+      addBotMsg("❌ " + (data.error || "Something went wrong."));
+    }
+  }
+
+  // ── UI helpers ────────────────────────────────────────────────────────────
+
+  function hideWelcome() {
+    const w = document.getElementById("welcome");
+    if (w) w.remove();
+  }
+
+  function addUserMsg(text) {
+    hideWelcome();
+    const chat = document.getElementById("chatArea");
+    chat.innerHTML += `
+      <div class="msg user">
+        <div class="avatar">R</div>
+        <div class="bubble">${escHtml(text)}</div>
+      </div>`;
+    scrollBottom();
+  }
+
+  function addBotMsg(text) {
+    hideWelcome();
+    const chat = document.getElementById("chatArea");
+    const html = markdownToHtml(text);
+    chat.innerHTML += `
+      <div class="msg bot">
+        <div class="avatar">V</div>
+        <div class="bubble">${html}</div>
+      </div>`;
+    scrollBottom();
+  }
+
+  function addCaptchaMsg(imgB64, msg) {
+    hideWelcome();
+    const id   = "cap_" + Date.now();
+    const chat = document.getElementById("chatArea");
+    chat.innerHTML += `
+      <div class="msg bot">
+        <div class="avatar">V</div>
+        <div class="bubble">
+          <div style="margin-bottom:8px;font-size:13px;">${escHtml(msg)}</div>
+          <div class="captcha-widget">
+            <img src="data:image/png;base64,${imgB64}" alt="captcha">
+            <div class="captcha-row">
+              <input type="text" id="${id}" placeholder="Type captcha here..."
+                     onkeydown="if(event.key==='Enter') submitCaptcha('${id}')"
+                     autofocus>
+              <button onclick="submitCaptcha('${id}')">SUBMIT</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    scrollBottom();
+    setTimeout(() => document.getElementById(id)?.focus(), 100);
+  }
+
+  function addDataMsg(type, rawData, screenshot) {
+    hideWelcome();
+    const chat = document.getElementById("chatArea");
+    const table = parseToTable(rawData);
+    const imgId = "img_" + Date.now();
+
+    let shotHtml = "";
+    if (screenshot) {
+      shotHtml = `
+        <div class="screenshot-thumb" onclick="openModal('${imgId}')">
+          <img id="${imgId}" src="data:image/png;base64,${screenshot}" alt="screenshot">
+        </div>
+        <div class="screenshot-label">📸 Click to expand screenshot</div>`;
+    }
+
+    chat.innerHTML += `
+      <div class="msg bot">
+        <div class="avatar">V</div>
+        <div class="bubble">
+          <div style="font-size:13px;color:var(--text2);margin-bottom:10px;">
+            Here is your ${type} data:
+          </div>
+          ${table}
+          ${shotHtml}
+        </div>
+      </div>`;
+    scrollBottom();
+  }
+
+  function addTyping() {
+    const chat = document.getElementById("chatArea");
+    chat.innerHTML += `
+      <div class="msg bot" id="typing">
+        <div class="avatar">V</div>
+        <div class="bubble">
+          <div class="typing-indicator">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>`;
+    scrollBottom();
+  }
+
+  function removeTyping() {
+    document.getElementById("typing")?.remove();
+  }
+
+  // ── Parse raw text into HTML table ───────────────────────────────────────
+
+  function parseToTable(raw) {
+    if (!raw || !raw.trim()) return "<p style='color:var(--text2)'>No data found.</p>";
+
+    const lines = raw.trim().split("\n").filter(l => l.trim());
+    const rows  = lines.map(l => l.split("|").map(c => c.trim()).filter(c => c));
+
+    if (rows.length === 0) return `<pre style="font-size:12px;white-space:pre-wrap;font-family:var(--mono)">${escHtml(raw)}</pre>`;
+
+    let html = '<table class="data-table"><tbody>';
+    rows.forEach((row, i) => {
+      if (i === 0) {
+        html += "<thead><tr>" + row.map(c => `<th>${escHtml(c)}</th>`).join("") + "</tr></thead><tbody>";
+      } else {
+        html += "<tr>" + row.map(c => {
+          // Color attendance percentages
+          const pct = parseFloat(c);
+          if (!isNaN(pct) && c.includes("%") || (!isNaN(pct) && pct <= 100 && pct >= 0 && c.length <= 6)) {
+            const cls = pct >= 75 ? "pct-good" : pct >= 65 ? "pct-warn" : "pct-bad";
+            return `<td class="${cls}">${escHtml(c)}</td>`;
+          }
+          return `<td>${escHtml(c)}</td>`;
+        }).join("") + "</tr>";
+      }
+    });
+    html += "</tbody></table>";
+    return html;
+  }
+
+  // ── Modal ─────────────────────────────────────────────────────────────────
+
+  function openModal(imgId) {
+    const src = document.getElementById(imgId)?.src;
+    if (!src) return;
+    document.getElementById("modalImg").src = src;
+    document.getElementById("modal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modal").classList.remove("open");
+  }
+
+  // ── Status ────────────────────────────────────────────────────────────────
+
+  function setStatus(online) {
+    document.getElementById("statusDot").className = "status-dot" + (online ? " online" : "");
+    document.getElementById("statusText").textContent = online ? "Logged in" : "Not logged in";
+  }
+
+  async function logout() {
+    await fetch("/api/command", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command: "logout" })
+    });
+    isLoggedIn = false;
+    setStatus(false);
+    addBotMsg("Logged out. Save credentials and login again to continue.");
+  }
+
+  // ── Utils ─────────────────────────────────────────────────────────────────
+
+  function scrollBottom() {
+    const c = document.getElementById("chatArea");
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function markdownToHtml(text) {
+    return escHtml(text)
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/•/g, "•")
+      .replace(/\n/g, "<br>");
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "sitemirror",
+  "version": "2.0.0",
+  "description": "Clone any website for local hosting — with GUI, live progress, and ZIP export",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "clone": "node clone.js"
+  },
+  "keywords": [
+    "website",
+    "cloner",
+    "scraper",
+    "mirror",
+    "offline"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "cheerio": "^1.0.0",
+    "express": "^4.22.1",
+    "node-fetch": "^2.7.0",
+    "ws": "^8.18.0"
+  }
+}

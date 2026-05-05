@@ -1,0 +1,8 @@
+setup.py
+rjpdf/__init__.py
+rjpdf/core.py
+rjpdf.egg-info/PKG-INFO
+rjpdf.egg-info/SOURCES.txt
+rjpdf.egg-info/dependency_links.txt
+rjpdf.egg-info/requires.txt
+rjpdf.egg-info/top_level.txt

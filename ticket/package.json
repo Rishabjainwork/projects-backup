@@ -1,0 +1,15 @@
+{
+  "name": "irctc-auto-booker",
+  "version": "1.0.0",
+  "description": "IRCTC Automatic Ticket Booker with Playwright Stealth",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-browsers": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.16.0",
+    "playwright": "^1.44.0"
+  }
+}

@@ -1,0 +1,84 @@
+import os 
+from dotenv import load_dotenv
+from playwright.sync_api import sync_playwright
+import google.generativeai as genai
+
+load_dotenv()
+
+genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+model = genai.GenerativeModel("gemini-1.5-flash")
+
+PROJECTS_URL = "https://srip.iitgn.ac.in/portal/projects-newpage/"
+APPLY_URL = "https://srip.iitgn.ac.in/portal/apply-now/"
+
+
+# def generate_sop(description):
+#     prompt = f"""
+#     Write a strong and professional Statement of Purpose
+#     for applying to this internship:
+
+#     {description}
+
+#     Keep it under 400 words.
+#     """
+#     response = model.generate_content(prompt)
+#     return response.text
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=False)
+    page = browser.new_page()
+
+    # --- STEP 1: Extract Project Data ---
+    page.goto(PROJECTS_URL)
+    page.wait_for_selector("table#DataTables_Table_0")
+
+    row_index = 0
+
+    row = page.locator("table#DataTables_Table_0 tbody tr").nth(row_index)
+
+    # description = row.locator('td[data-column-index="2"] div').inner_text()
+    faculty = row.locator('td[data-column-index="3"]').inner_text().strip()
+    project_code = row.locator('td[data-column-index="0"]').inner_text().strip()
+
+    # print("Generating SOP...")
+    # sop_text = generate_sop(description)
+
+    # --- STEP 2: Open Apply Page ---
+    page.goto(APPLY_URL)
+    page.wait_for_load_state("networkidle")
+    
+    print("Current URL:", page.url)
+    # --- STEP 3: Select Faculty ---
+    page.wait_for_selector('#input_36_24_1',timeout=15000)
+    page.select_option('#input_36_24_1', label=faculty)
+    
+    # Wait until project dropdown becomes enabled
+    # Wait until project code dropdown has more than 1 option
+    
+    page.wait_for_function("""
+    () => {
+    const select = document.querySelector('#input_36_24_2');
+    return select && select.options.length > 1;
+    }
+    """)
+
+    # --- STEP 4: Select Project Code ---
+    page.select_option('#input_36_24_2', label=project_code)
+
+    print("Faculty and project selected successfully.")
+
+   
+    
+    # Wait until project title dropdown is populated
+    page.wait_for_function("""
+    () => {
+    const select = document.querySelector('#input_36_24_3');
+    return select && select.options.length > 1;
+    }
+    """)
+ 
+    page.select_option('#input_36_24_3', index=1)
+    # STOP HERE for now (no submission yet)
+    page.wait_for_timeout(15000)
+    # browser.close()

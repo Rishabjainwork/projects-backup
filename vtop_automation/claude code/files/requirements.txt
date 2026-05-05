@@ -1,0 +1,27 @@
+# VTOP Attendance Automation — Python Dependencies
+# Step 1: pip install -r requirements.txt
+# Step 2: playwright install chromium
+
+# Browser Automation
+playwright==1.44.0
+
+# HTTP Requests (for Ollama API)
+requests==2.31.0
+
+# Scheduling
+schedule==1.2.1
+
+# Image handling
+Pillow==10.2.0
+
+# EasyOCR — for captcha solving (much better than Moondream for distorted text)
+easyocr==1.7.1
+
+# OpenCV — for captcha image preprocessing (denoise, threshold, sharpen)
+opencv-python==4.9.0.80
+
+# Numpy — required by OpenCV and EasyOCR
+numpy==1.26.4
+
+# Utilities
+python-dotenv==1.0.1

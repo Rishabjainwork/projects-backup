@@ -1,0 +1,9 @@
+VoiceEngine - Speech to text using speech_recognition library
+IntentParser - Classifies if user wants to CHAT or DO an ACTION
+TaskPlanner - Breaks complex tasks into steps using Gemini
+ActionExecutor - Executes browser actions (navigate, click, type, scroll, extract)
+Updated AIPanel - With voice button, agent status, task display
+Config/Settings - Save API key persistently so user doesn't re-enter
+
+For voice, I'll use speech_recognition library:
+   pip install SpeechRecognition pyaudio
